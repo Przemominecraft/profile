@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>FragZone | Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* TWOJE ZDJĘCIE Z DISCORDA */
+            --avatar-url: url('https://cdn.discordapp.com/avatars/1347691963008286781/59338d844cf594e89604f6b5a883b967.webp?size=160'); 
+            --bg-image: url('https://images.alphacoders.com/132/1326943.png');
+            --accent-color: #7289da;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Inter', sans-serif;
+            background: #050505; color: white;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+
+        .background {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), var(--bg-image);
+            background-size: cover; background-position: center; z-index: -1;
+        }
+
+        .container {
+            background: rgba(15, 15, 15, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 380px;
+            padding: 40px 25px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        /* LICZNIK TEKSTOWY PO PRAWEJ */
+        .views {
+            position: absolute; top: 20px; right: 25px;
+            font-size: 13px; color: rgba(255,255,255,0.6);
+            display: flex; align-items: center; gap: 8px;
+            font-weight: 500;
+        }
+
+        .avatar {
+            width: 110px; height: 110px;
+            background-image: var(--avatar-url);
+            background-size: cover;
+            background-position: center;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            border: 3px solid rgba(255,255,255,0.15);
+        }
+
+        h1 { font-size: 26px; margin: 0; letter-spacing: 2px; font-weight: 800; }
+
+        .location {
+            font-size: 13px; color: #bbb; margin: 8px 0 25px;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+
+        .socials {
+            display: flex; justify-content: center; gap: 25px; margin-bottom: 25px;
+        }
+        .socials a {
+            color: white; font-size: 24px; text-decoration: none; 
+            opacity: 0.6; transition: 0.3s ease;
+        }
+        .socials a:hover { opacity: 1; transform: translateY(-3px); color: var(--accent-color); }
+
+        .discord-box {
+            border-radius: 15px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            background: rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        #snow {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background"></div>
+    <canvas id="snow"></canvas>
+
+    <div class="container">
+        <div class="views">
+            <i class="fa-solid fa-eye"></i> 
+            <span id="visit-count">...</span>
+        </div>
+        
+        <div class="avatar"></div>
+        
+        <h1>FragZone</h1>
+        <div class="location">
+            <i class="fa-solid fa-location-dot"></i> Polska, Kraków
+        </div>
+
+        <div class="socials">
+            <a href="https://discord.gg/KvTdUkQzBG" target="_blank"><i class="fa-brands fa-discord"></i></a>
+            <a href="https://steamcommunity.com/profiles/76561199370565783/" target="_blank"><i class="fa-brands fa-steam"></i></a>
+            <a href="https://www.youtube.com/@Kitsune_2520" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+
+        <div class="discord-box">
+            <iframe src="https://discord.com/widget?id=1465447308111118520&theme=dark" width="100%" height="350" allowtransparency="true" frameborder="0" sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
+        </div>
+
+        <p style="font-size: 11px; color: rgba(255,255,255,0.3); margin: 0;">FragZone &copy; 2026</p>
+    </div>
+
+    <script>
+        // Skrypt licznika odwiedzin (tekstowy)
+        function updateCounter() {
+            // Używamy darmowej usługi CountAPI
+            fetch('https://api.countapi.xyz/hit/fragzone_kitsune/visits')
+                .then(res => res.json())
+                .then(res => {
+                    document.getElementById('visit-count').innerText = res.value;
+                })
+                .catch(() => {
+                    document.getElementById('visit-count').innerText = "1";
+                });
+        }
+        updateCounter();
+
+        // Animacja śniegu
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function initSnow() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2 + 1,
+                    d: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+            ctx.beginPath();
+            for (let p of particles) {
+                ctx.moveTo(p.x, p.y);
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2, true);
+                p.y += p.d;
+                if (p.y > canvas.height) p.y = -10;
+            }
+            ctx.fill();
+            requestAnimationFrame(draw);
+        }
+        window.addEventListener('resize', initSnow);
+        initSnow();
+        draw();
+    </script>
+</body>
+</html>
